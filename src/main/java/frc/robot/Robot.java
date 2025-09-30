@@ -5,6 +5,7 @@
 package frc.robot;
 
 
+import edu.wpi.first.cameraserver.CameraServer;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj.SPI;
@@ -23,7 +24,7 @@ import frc.robot.subsystems.DrivetrainSubsystem;
 
 public class Robot extends TimedRobot {
   private Command m_autonomousCommand;
-
+  
   private RobotContainer m_robotContainer;
 
   /**
@@ -36,7 +37,7 @@ public class Robot extends TimedRobot {
     // autonomous chooser on the dashboard.
     
     m_robotContainer = new RobotContainer();
-    
+    CameraServer.startAutomaticCapture();
     // System.out.println("in Robo Init");
   }
 
@@ -73,7 +74,7 @@ public class Robot extends TimedRobot {
   @Override
   public void autonomousInit() {
     
-
+    
     m_autonomousCommand = m_robotContainer.getAutonomousCommand();
     
     // schedule the autonomous command (example)
@@ -91,12 +92,12 @@ public class Robot extends TimedRobot {
   //  SmartDashboard.putNumber("getPitch",m_navx.getRoll() );
   //  SmartDashboard.putNumber("getYaw",m_navx.getYaw() );
     
-     m_autonomousCommand = m_robotContainer.getAutonomousCommand();
+    //  m_autonomousCommand = m_robotContainer.getAutonomousCommand();
 
-    // schedule the autonomous command (example)
-    if (m_autonomousCommand != null) {
-      m_autonomousCommand.schedule();
-    }
+    // // schedule the autonomous command (example)
+    // if (m_autonomousCommand != null) {
+    //   m_autonomousCommand.schedule();
+    // }
     //   System.out.println("in autonomous Periodic");
     //}
   }

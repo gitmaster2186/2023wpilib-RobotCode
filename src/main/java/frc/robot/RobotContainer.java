@@ -21,6 +21,7 @@ import frc.robot.commands.ArmSpeedCommand;
 import frc.robot.commands.AutonomousDistance;
 import frc.robot.commands.ClawSpeedCommand;
 import frc.robot.commands.DefaultDriveCommand;
+import frc.robot.commands.DriveDistance_x;
 import frc.robot.commands.DrivePositionCommand;
 import frc.robot.commands.PlatformDockPidCommand_Pitch;
 import frc.robot.subsystems.ArmSubsystem;
@@ -32,13 +33,15 @@ public class RobotContainer {
   final ArmSubsystem m_armSubsystem = new ArmSubsystem();
   final ClawSubsystem m_clawSubsystem = new ClawSubsystem();
   
-  // Distance from grid to charge station: 
+  // Distance from grid to charge station: about 5 meters
   // Left and Right we will go straight forward past the community
   // Center will be directly behind the charge station, so we will run our main auto
-  private final Command m_leftPositionCommand =   new AutonomousDistance(m_drivetrainSubsystem);
-  private final Command m_middlePositionCommand = getAutonomousCommand();
-  private final Command m_rightPositionCommand = new AutonomousDistance(m_drivetrainSubsystem);
-  SendableChooser<Command> m_chooser = new SendableChooser<>();
+
+  private final Command m_leftPositionCommand =   new DriveDistance_x(-2, 4.5, m_drivetrainSubsystem);
+  private final Command m_middlePositionCommand = new AutonomousDistance(m_drivetrainSubsystem);
+  // Last command will be balanced
+  private final Command m_rightPositionCommand = new DriveDistance_x(-2, 4.5, m_drivetrainSubsystem);
+  SendableChooser<Command> m_autoChooser = new SendableChooser<>();
   final ShuffleboardTab tab =  Shuffleboard.getTab("Main Tab");
 
 
@@ -52,10 +55,10 @@ public class RobotContainer {
     // Left stick X axis -> left and right movement
     // Right stick X axis -> rotation
 
-    m_chooser.setDefaultOption("Right Position", m_rightPositionCommand);
-    m_chooser.addOption("Left Position", m_leftPositionCommand);
-    m_chooser.addOption("Middle Position", m_middlePositionCommand);
-    tab.add(m_chooser);
+    m_autoChooser.setDefaultOption("Right Position", m_rightPositionCommand);
+    m_autoChooser.addOption("Left Position", m_leftPositionCommand);
+    m_autoChooser.addOption("Middle Position", m_middlePositionCommand);
+    tab.add(m_autoChooser);
 
     //Prabhu Initialize Drive system to forward facing
     m_drivetrainSubsystem.drive(
@@ -65,6 +68,7 @@ public class RobotContainer {
         0,
         new Rotation2d()
         ));
+<<<<<<< Updated upstream
     //Prabhu initialize Gyroscope to 0 on start
     m_drivetrainSubsystem.zeroGyroscope();
     //m_drivetrainSubsystem.zeroRoll();
@@ -75,6 +79,35 @@ public class RobotContainer {
           () -> -modifyAxis(m_controller.getLeftX()) * DrivetrainSubsystem.MAX_VELOCITY_METERS_PER_SECOND,
           () -> -modifyAxis(m_controller.getRightX()) * DrivetrainSubsystem.MAX_ANGULAR_VELOCITY_RADIANS_PER_SECOND
     ));
+=======
+        //Prabhu initialize Gyroscope to 0 on start
+        m_drivetrainSubsystem.zeroGyroscope();
+        //m_drivetrainSubsystem.zeroRoll();
+        
+        m_drivetrainSubsystem.setDefaultCommand(new DefaultDriveCommand(
+        m_drivetrainSubsystem,
+        () -> -modifyAxis(m_controller.getLeftY()) * 
+        DrivetrainSubsystem.MAX_VELOCITY_METERS_PER_SECOND,
+        () -> -modifyAxis(m_controller.getLeftX()) * 
+        DrivetrainSubsystem.MAX_VELOCITY_METERS_PER_SECOND,
+        () -> -modifyAxis(m_controller.getRightX()) * 
+        DrivetrainSubsystem.MAX_ANGULAR_VELOCITY_RADIANS_PER_SECOND
+        ));
+        
+        // Configure the button bindings
+        configureButtonBindings();
+    }
+    
+            /**
+            * Use this method to define your button->command mappings. Buttons can be created by
+            * instantiating a {@link GenericHID} or one of its subclasses ({@link
+            * edu.wpi.first.wpilibj.Joystick} or {@link XboxController}), and then passing it to a {@link
+            * edu.wpi.first.wpilibj2.command.button.JoystickButton}.
+            */
+            private void configureButtonBindings() {
+                //m_subcontroller.y().onTrue(getAutonomousCommand());
+                m_subcontroller.povDown().onTrue(Commands.runOnce(() -> m_drivetrainSubsystem.zeroGyroscope(), m_drivetrainSubsystem));
+>>>>>>> Stashed changes
 
     // Configure the button bindings
     configureButtonBindings();
@@ -96,12 +129,13 @@ public class RobotContainer {
     m_controller.a().onTrue(Commands.runOnce(() -> m_drivetrainSubsystem.zeroGyroscope()));
     m_subcontroller.leftBumper().onTrue(Commands.runOnce(() -> m_armSubsystem.lowerArmPosition(), m_armSubsystem));
     m_subcontroller.rightBumper().onTrue(Commands.runOnce(() -> m_armSubsystem.raiseArmPosition(), m_armSubsystem));
+    
     m_subcontroller.axisGreaterThan(XboxController.Axis.kLeftY.value,  m_armSubsystem.DEADBAND).onTrue(new ArmSpeedCommand(() -> m_subcontroller.getLeftY(), m_armSubsystem));
-    m_subcontroller.axisLessThan(XboxController.Axis.kLeftY.value, -m_armSubsystem.DEADBAND).onTrue(new ArmSpeedCommand(() -> m_subcontroller.getLeftY(), m_armSubsystem));
-    m_subcontroller.rightBumper().onTrue(Commands.runOnce(() -> m_armSubsystem.bumpUp(), m_armSubsystem));
-   m_controller.axisGreaterThan(XboxController.Axis.kRightTrigger.value, m_clawSubsystem.DEADBAND).onTrue(new ClawSpeedCommand(() -> m_controller.getRightTriggerAxis(), m_clawSubsystem));
-   m_controller.axisGreaterThan(XboxController.Axis.kLeftTrigger.value, m_clawSubsystem.DEADBAND).onTrue(new ClawSpeedCommand(() -> -m_controller.getLeftTriggerAxis(), m_clawSubsystem));
+      m_subcontroller.axisLessThan(XboxController.Axis.kLeftY.value, -m_armSubsystem.DEADBAND).onTrue(new ArmSpeedCommand(() -> m_subcontroller.getLeftY(), m_armSubsystem));
+    m_controller.axisGreaterThan(XboxController.Axis.kRightTrigger.value, m_clawSubsystem.DEADBAND).onTrue(new ClawSpeedCommand(() -> m_controller.getRightTriggerAxis(), m_clawSubsystem));
+    m_controller.axisGreaterThan(XboxController.Axis.kLeftTrigger.value, m_clawSubsystem.DEADBAND).onTrue(new ClawSpeedCommand(() -> -m_controller.getLeftTriggerAxis(), m_clawSubsystem));
 
+   m_subcontroller.rightBumper().onTrue(Commands.runOnce(() -> m_armSubsystem.bumpUp(), m_armSubsystem));
   }
 
   /**
@@ -109,11 +143,14 @@ public class RobotContainer {
    *
    * @return the command to run in autonomous
    */
-  public Command getAutonomousCommand( ){
+  public Command getAutonomousCommand(){
     // An ExampleCommand will run in autonomous
     //return new InstantCommand();
-    return new PlatformDockPidCommand_Pitch(m_drivetrainSubsystem);
-    //return new  AutonomousDistance(m_drivetrainSubsystem);
+    
+    //System.out.println("In getAutonomousCommand called");
+    // return new PlatformDockPidCommand_Pitch(m_drivetrainSubsystem);
+    //return new AutonomousDistance(m_drivetrainSubsystem);
+    return m_autoChooser.getSelected();
   }
 
   private static double deadband(double value, double deadband) {
